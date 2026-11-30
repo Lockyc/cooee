@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- A call with you and three other people, every camera on. Tile shape as in self-and-bot.html. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      .tile { position: relative; width: 320px; height: 180px; }
+      video { width: 320px; height: 180px; }
+    </style>
+  </head>
+  <body>
+    <div class="tile" data-participant-id="spaces/fixture/devices/1">
+      <video autoplay playsinline muted></video>
+      <button aria-label="Reframe"><i class="google-symbols notranslate" aria-hidden="true">frame_person</i></button>
+      <span class="notranslate">Alex Example</span>
+    </div>
+    <div class="tile" data-participant-id="spaces/fixture/devices/2">
+      <video autoplay playsinline muted></video>
+      <span class="notranslate">Blair Example</span>
+    </div>
+    <div class="tile" data-participant-id="spaces/fixture/devices/3">
+      <video autoplay playsinline muted></video>
+      <span class="notranslate">Casey Example</span>
+    </div>
+    <div class="tile" data-participant-id="spaces/fixture/devices/4">
+      <video autoplay playsinline muted></video>
+      <span class="notranslate">Drew Example</span>
+    </div>
+    <button aria-label="Turn off microphone"></button>
+    <button aria-label="Turn off camera"></button>
+    <button aria-label="Leave call"></button>
+    <script>
+      const play = (tile, stream) => {
+        const v = document.querySelector(`[data-participant-id="${tile}"] video`);
+        v.srcObject = stream;
+        v.play().catch(() => {});
+      };
+      MediaDevices.prototype.getUserMedia
+        .call(navigator.mediaDevices, { video: true, audio: true })
+        .then((s) => play("spaces/fixture/devices/1", s));
+      for (const n of [2, 3, 4]) play(`spaces/fixture/devices/${n}`, window.__fake.stream(`face ${n}`));
+    </script>
+  </body>
+</html>
