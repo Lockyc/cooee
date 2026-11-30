@@ -80,7 +80,11 @@ user only hides a popup.
 `shell-dev`/`shell-pin` and `config-dev`/`config-pin` recipes switch a shared core between its
 sibling checkout and its pinned rev.
 
-Releasing uses shell-core's generated `scripts/release.sh` (`just release`). It needs the Apple
+Branch model: `main` + `dev`, with work landing on `dev`; `main` advances only at a release, by
+fast-forward, or by a docs-only commit forward-merged into `dev` straight after.
+
+Releasing uses shell-core's generated `scripts/release.sh` (`just release`), from a clean `dev`
+equal to `origin/dev`. It needs the Apple
 signing and notary env, plus the updater key (`TAURI_SIGNING_PRIVATE_KEY`, from
 `~/.tauri/cooee-updater.key`). The updater's public key lives in `tauri.conf.json`
 (`plugins.updater.pubkey`).
