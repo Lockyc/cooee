@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-faces-sizes"
+description = "Enables the faces_sizes command without any pre-configured scope."
+commands.allow = ["faces_sizes"]
+
+[[permission]]
+identifier = "deny-faces-sizes"
+description = "Denies the faces_sizes command without any pre-configured scope."
+commands.deny = ["faces_sizes"]

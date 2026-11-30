@@ -207,7 +207,7 @@ pub fn default_aside(screen: Rect, size: Size) -> Rect {
     }
 }
 
-/// The next size wider than `current`, wrapping to the smallest; the top-centre stays put.
+/// The next size wider than `current`, wrapping to the smallest, by [`resized`].
 pub fn cycle_size(current: Rect, sizes: &[Size]) -> Rect {
     let next = sizes
         .iter()
@@ -218,7 +218,12 @@ pub fn cycle_size(current: Rect, sizes: &[Size]) -> Rect {
             width: current.w as u32,
             height: current.h as u32,
         });
-    let (w, h) = (next.width as f64, next.height as f64);
+    resized(current, next)
+}
+
+/// `current` at `size`; the top-centre stays put.
+pub fn resized(current: Rect, size: Size) -> Rect {
+    let (w, h) = (size.width as f64, size.height as f64);
     Rect {
         x: current.x + current.w / 2.0 - w / 2.0,
         y: current.y,

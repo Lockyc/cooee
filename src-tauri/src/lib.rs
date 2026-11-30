@@ -36,6 +36,8 @@ pub fn run() {
             bridge::adapter_dump,
             bridge::share_picker_closed,
             bridge::share_window,
+            bridge::faces_sizes,
+            bridge::faces_size,
             bridge::show_meet,
             chooser::choose_profile,
         ])

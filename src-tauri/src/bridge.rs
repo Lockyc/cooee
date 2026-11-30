@@ -33,6 +33,18 @@ pub fn share_window(app: AppHandle, action: String) -> Result<bool, String> {
     crate::spots::share_window(&app, &action)
 }
 
+/// The faces window's size buttons: the config's sizes, smallest first, as [width, height].
+#[tauri::command]
+pub fn faces_sizes(app: AppHandle) -> Vec<(u32, u32)> {
+    crate::spots::faces_sizes(&app)
+}
+
+/// A faces-window size button: resize it to the config's `index`th size.
+#[tauri::command]
+pub fn faces_size(app: AppHandle, index: usize) {
+    crate::spots::faces_size(&app, index);
+}
+
 /// The controls window's Show Meet button: bring the Meet window to the front.
 #[tauri::command]
 pub fn show_meet(app: AppHandle) {

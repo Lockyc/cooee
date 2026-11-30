@@ -15,7 +15,8 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 use cooee_config::spots::{
     clamp_to_screens, cycle_size, default_aside, default_controls, default_share, default_talk,
-    dock_controls, moved_by_hand, share_sized, share_tile, Rect, ShareSize, Spots, CONTROLS_SIZE,
+    dock_controls, moved_by_hand, resized, share_sized, share_tile, Rect, ShareSize, Spots,
+    CONTROLS_SIZE,
 };
 use cooee_config::Config;
 
@@ -367,13 +368,7 @@ fn run(app: &AppHandle, action: Action) {
                 let _ = w.show();
             }
         }
-        Action::CycleSize => {
-            if let (Some(w), Some(r)) = (&faces, faces.as_ref().and_then(current_rect)) {
-                let sizes = &app.state::<Config>().sizes;
-                let rects: Vec<Rect> = screens(app).iter().map(|s| s.rect).collect();
-                place(w, clamp_to_screens(cycle_size(r, sizes), &rects));
-            }
-        }
+        Action::CycleSize => resize_faces(app, |r, sizes| Some(cycle_size(r, sizes))),
         Action::SaveTalk | Action::SaveAside => {
             if let Some(r) = faces.as_ref().and_then(current_rect) {
                 let mut spots = load_spots(app);
@@ -399,6 +394,33 @@ fn run(app: &AppHandle, action: Action) {
             }
         },
     }
+}
+
+/// Resize the faces window to the rect `to` picks from its current rect and the config's sizes,
+/// clamped onto a connected screen.
+fn resize_faces(app: &AppHandle, to: impl FnOnce(Rect, &[cooee_config::Size]) -> Option<Rect>) {
+    let Some(w) = popups::window(app, Popup::Faces) else {
+        return;
+    };
+    let Some(r) = current_rect(&w).and_then(|r| to(r, &app.state::<Config>().sizes)) else {
+        return;
+    };
+    let rects: Vec<Rect> = screens(app).iter().map(|s| s.rect).collect();
+    place(&w, clamp_to_screens(r, &rects));
+}
+
+/// The faces window's size buttons: the config's sizes, smallest first, as (width, height).
+pub fn faces_sizes(app: &AppHandle) -> Vec<(u32, u32)> {
+    app.state::<Config>()
+        .sizes
+        .iter()
+        .map(|s| (s.width, s.height))
+        .collect()
+}
+
+/// A faces-window size button: the config's `index`th size.
+pub fn faces_size(app: &AppHandle, index: usize) {
+    resize_faces(app, |r, sizes| sizes.get(index).map(|&s| resized(r, s)));
 }
 
 /// Register the config's hotkeys. One that can't be registered (a clash, a bad accelerator) is
