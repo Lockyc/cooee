@@ -6,6 +6,7 @@ mod popups;
 mod screenshare;
 mod spots;
 mod tray;
+mod update;
 mod winlog;
 
 use tauri_plugin_dialog::DialogExt;
@@ -31,6 +32,7 @@ pub fn run() {
         .manage(spots::Hotkeys::default())
         .manage(spots::Placed::default())
         .manage(spots::ShareMinimised::default())
+        .manage(update::Pending::default())
         .invoke_handler(tauri::generate_handler![
             bridge::meet_state,
             bridge::adapter_dump,
@@ -48,6 +50,7 @@ pub fn run() {
             meet::raise_on_activate(app.handle());
             screenshare::load(app.handle());
             tray::install(app.handle())?;
+            update::start(app.handle());
             spots::register_hotkeys(app.handle())?;
             deeplink::write_manifest(app.handle());
             if let Some(msg) = &load_error {

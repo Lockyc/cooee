@@ -105,6 +105,15 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         None::<&str>,
     )?)?;
     menu.append(&diagnostics)?;
+    let update = MenuItem::with_id(
+        app,
+        crate::update::ITEM,
+        crate::update::CHECK_LABEL,
+        true,
+        None::<&str>,
+    )?;
+    menu.append(&update)?;
+    app.manage(crate::update::Item(update));
     menu.append(&MenuItem::with_id(
         app,
         QUIT,
@@ -138,7 +147,10 @@ fn set_share_target(app: &AppHandle, t: Target) {
 fn on_menu(app: &AppHandle, id: &str) {
     let cfg = app.state::<Config>();
     if id == QUIT {
+        crate::update::install_pending(app);
         app.exit(0);
+    } else if id == crate::update::ITEM {
+        crate::update::on_click(app);
     } else if id == SHARE_WINDOW {
         set_share_target(app, Target::Window);
     } else if id == SHARE_SCREEN {

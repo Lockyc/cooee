@@ -15,6 +15,12 @@ the people on camera; everyone else, apart from notetaker bots, is a name chip a
 
 ## Install
 
+**Download:** grab `cooee-<version>-macos.zip` from the
+[latest release](https://github.com/lockyc/cooee/releases/latest), unzip it and move `cooee.app`
+to `/Applications`. Releases are signed and notarized.
+
+**Or build from source:**
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lockyc/cooee/main/install.sh | bash
 ```
@@ -22,6 +28,11 @@ curl -fsSL https://raw.githubusercontent.com/lockyc/cooee/main/install.sh | bash
 This clones cooee to `~/.cooee`, builds it from source, installs it to `/Applications` and seeds
 `~/.config/cooee/config.toml`. It needs Rust and the Xcode Command Line Tools; the installer adds
 the Tauri CLI if it's missing, which takes several minutes the first time.
+
+cooee checks for a new version at launch and every 6 hours, downloads it in the background and
+installs it when you quit cooee, so it never restarts during a call. **Check for Updates…** in the
+menu bar checks now; once a version is waiting it reads **Restart to Update to …** and installs
+it straight away.
 
 ## First run
 
@@ -32,7 +43,7 @@ camera and microphone the first time Meet uses them. Each profile (below) signs 
 
 - **Menu-bar app**, with a Dock icon only while the Meet window is open. Switching to cooee
   (⌘-Tab or the Dock) brings the Meet window forward. The menu has **Join Meet
-  Link from Clipboard**, one **Open Meet** item per profile, and Diagnostics.
+  Link from Clipboard**, one **Open Meet** item per profile, Diagnostics and **Check for Updates…**.
 - **The faces window** opens when you join a call and closes when you leave. It shows the other
   participants with their cameras on, laid out as large as the window's shape allows (three
   sit side by side in a wide strip), and the rest as name chips. Notetaker bots are left out.
@@ -117,7 +128,7 @@ which is what a fix is made from. Faces show no cue for who is speaking.
 
 ## Status
 
-Early and not yet released; in use in live calls. What's next: [docs/FOLLOWUPS.md](docs/FOLLOWUPS.md).
+Early; in use in live calls. What's next: [docs/FOLLOWUPS.md](docs/FOLLOWUPS.md).
 
 ## Related
 

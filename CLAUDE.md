@@ -26,8 +26,8 @@ config-path resolution.
   `tray.rs` (menu bar), `chooser.rs` (the "which account?" window, page `src/chooser.html`),
   `bridge.rs` (commands the injected scripts call), `deeplink.rs`,
   `screenshare.rs` (which picker Meet's Share button opens, and the notifications that
-  show darkfield's canvas window while the picker is open) and `winlog.rs` (the
-  `window-events.log` diagnostic).
+  show darkfield's canvas window while the picker is open), `update.rs` (self-update, installed
+  on quit) and `winlog.rs` (the `window-events.log` diagnostic).
 - `src-tauri/inject/` — scripts injected into meet.google.com:
   - `meet-adapter.js` is the **only code that knows Meet's DOM**. It publishes a neutral model on
     `window.__cooee` (`model`, `subscribe`, `act`, `dump`) and reports call state over IPC.
