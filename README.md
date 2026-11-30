@@ -34,7 +34,9 @@ camera and microphone the first time Meet uses them. Each profile (below) signs 
   (⌘-Tab or the Dock) brings the Meet window forward. The menu has **Join Meet
   Link from Clipboard**, one **Open Meet** item per profile, and Diagnostics.
 - **The faces window** opens when you join a call and closes when you leave. It shows the other
-  participants with their cameras on, re-flowed to fit the window, and the rest as name chips. Notetaker bots are left out.
+  participants with their cameras on, laid out as large as the window's shape allows (three
+  sit side by side in a wide strip), and the rest as name chips. Notetaker bots are left out.
+  Its buttons size it to each `[[size]]` (Small, Medium, Large by default).
   Before anyone else arrives it says **Waiting for others**, and it pulses when someone joins.
 - **The controls window** is open for the whole call: your own camera, mirrored, beside **Mute**,
   **Camera**, **Show Meet** (brings the Meet window to the front) and **Leave**. A button turns red while that device is off. It sits flush against the
@@ -97,7 +99,7 @@ talk = "Ctrl+Alt+Cmd+T"
 | `name` | required | The profile's name, unique. It keys the sign-in, so renaming a profile signs it out. |
 | `account` | none | The Google account email matched against a Meet link's `authuser`. |
 
-**`[[size]]`** (repeatable; the steps **Cycle size** moves through, in points)
+**`[[size]]`** (repeatable; the faces window's size buttons and the steps **Cycle size** moves through, in points)
 
 | Key | Default | What it does |
 |---|---|---|
