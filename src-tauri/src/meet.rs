@@ -269,6 +269,7 @@ fn build(app: &AppHandle, profile: &Profile, url: &Url) -> tauri::Result<()> {
         })
         .build()?;
     allow_scripted_popups(&w)?;
+    keep_page_live(app, &w)?;
     crate::screenshare::install(app, &w)?;
     set_regular_app(app, true);
     shell_core::focus::bring_forward(&w);
@@ -358,6 +359,49 @@ fn allow_scripted_popups(w: &WebviewWindow) -> tauri::Result<()> {
         let config: *mut AnyObject = msg_send![&*wv, configuration];
         let prefs: *mut AnyObject = msg_send![&*config, preferences];
         let _: () = msg_send![&*prefs, setJavaScriptCanOpenWindowsAutomatically: true];
+    })
+}
+
+/// The Meet page keeps running while its window is covered, unfocused or on another Space: the
+/// popups show what it reads, so a paused page leaves new faces and shares unseen until Meet is
+/// brought forward. WebKit otherwise treats an occluded window's page as hidden and throttles or
+/// suspends its timers, and Meet stops laying out tiles. Each setting is applied only where this
+/// WebKit has it, and which applied is logged to `window-events.log`.
+fn keep_page_live(app: &AppHandle, w: &WebviewWindow) -> tauri::Result<()> {
+    let app = app.clone();
+    w.with_webview(move |pw| unsafe {
+        use objc2::{msg_send, runtime::AnyObject, runtime::Sel, sel};
+        let wv = pw.inner() as *mut AnyObject;
+        let config: *mut AnyObject = msg_send![&*wv, configuration];
+        let prefs: *mut AnyObject = msg_send![&*config, preferences];
+        let has = |o: *mut AnyObject, s: Sel| -> bool { msg_send![&*o, respondsToSelector: s] };
+        let mut applied = Vec::new();
+        // WKWebView SPI: an occluded window still counts as visible.
+        if has(wv, sel!(_setWindowOcclusionDetectionEnabled:)) {
+            let _: () = msg_send![&*wv, _setWindowOcclusionDetectionEnabled: false];
+            applied.push("occlusion detection off");
+        }
+        // macOS 14: WKInactiveSchedulingPolicyNone (2) — an inactive page isn't throttled.
+        if has(prefs, sel!(setInactiveSchedulingPolicy:)) {
+            let _: () = msg_send![&*prefs, setInactiveSchedulingPolicy: 2isize];
+            applied.push("inactive scheduling none");
+        }
+        // WKPreferences SPI: a hidden page's timers and process aren't throttled.
+        if has(prefs, sel!(_setHiddenPageDOMTimerThrottlingEnabled:)) {
+            let _: () = msg_send![&*prefs, _setHiddenPageDOMTimerThrottlingEnabled: false];
+            applied.push("hidden timer throttling off");
+        }
+        if has(
+            prefs,
+            sel!(_setPageVisibilityBasedProcessSuppressionEnabled:),
+        ) {
+            let _: () = msg_send![&*prefs, _setPageVisibilityBasedProcessSuppressionEnabled: false];
+            applied.push("process suppression off");
+        }
+        crate::winlog::note(
+            &app,
+            &format!("meet page kept live: {}", applied.join(", ")),
+        );
     })
 }
 
