@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Someone else presents. Their screen arrives over an RTCPeerConnection (a loopback pair the page
+     makes after cooee's scripts load, as Meet does), so the share has inbound-rtp stats. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      video { width: 640px; height: 360px; }
+    </style>
+  </head>
+  <body>
+    <div data-participant-id="spaces/fixture/devices/1">
+      <video autoplay playsinline muted></video>
+      <span class="notranslate">Alex Example</span>
+    </div>
+    <div data-participant-id="spaces/fixture/devices/2/presentation" aria-label="Blair Example is presenting">
+      <video autoplay playsinline muted></video>
+      <span class="notranslate">Blair Example</span>
+    </div>
+    <button aria-label="Turn off microphone"></button>
+    <button aria-label="Turn off camera"></button>
+    <button aria-label="Leave call"></button>
+    <script>
+      const play = (tile, stream) => {
+        const v = document.querySelector(`[data-participant-id="${tile}"] video`);
+        v.srcObject = stream;
+        v.play().catch(() => {});
+      };
+      MediaDevices.prototype.getUserMedia
+        .call(navigator.mediaDevices, { video: true, audio: true })
+        .then((s) => play("spaces/fixture/devices/1", s));
+
+      (async () => {
+        const a = new RTCPeerConnection();
+        const b = new RTCPeerConnection();
+        a.onicecandidate = (e) => e.candidate && b.addIceCandidate(e.candidate);
+        b.onicecandidate = (e) => e.candidate && a.addIceCandidate(e.candidate);
+        b.ontrack = (e) => play("spaces/fixture/devices/2/presentation", new MediaStream([e.track]));
+        const screen = window.__fake.stream("Blair's screen");
+        for (const t of screen.getTracks()) a.addTrack(t, screen);
+        await a.setLocalDescription(await a.createOffer());
+        await b.setRemoteDescription(a.localDescription);
+        await b.setLocalDescription(await b.createAnswer());
+        await a.setRemoteDescription(b.localDescription);
+      })();
+    </script>
+  </body>
+</html>

@@ -33,6 +33,12 @@ pub fn share_window(app: AppHandle, action: String) -> Result<bool, String> {
     crate::spots::share_window(&app, &action)
 }
 
+/// The share window's stream measurements, one line in `window-events.log`.
+#[tauri::command]
+pub fn share_stats(app: AppHandle, json: String) {
+    crate::winlog::note(&app, &format!("share stats {json}"));
+}
+
 /// The faces window's size buttons: the config's sizes, smallest first, as [width, height].
 #[tauri::command]
 pub fn faces_sizes(app: AppHandle) -> Vec<(u32, u32)> {

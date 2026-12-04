@@ -67,6 +67,44 @@
   track("getDisplayMedia", displayTracks, () => ipc("share_picker_closed").catch(() => {}));
   const isOwnShare = (stream) => !!stream?.getTracks?.().some((t) => displayTracks.has(t));
 
+  // Meet's peer connections, kept so a stream's received frame size can be read from its stats.
+  // Wrapped with a Proxy, so `instanceof` and the prototype are Meet's own.
+  const peers = new Set();
+  const PC = window.RTCPeerConnection;
+  if (PC) {
+    window.RTCPeerConnection = new Proxy(PC, {
+      construct(target, args, newTarget) {
+        const pc = Reflect.construct(target, args, newTarget);
+        peers.add(pc);
+        pc.addEventListener("connectionstatechange", () => {
+          if (pc.connectionState === "closed") peers.delete(pc);
+        });
+        return pc;
+      },
+    });
+  }
+
+  // What the network delivers for `stream`'s video track: its inbound-rtp stats, or null.
+  async function received(stream) {
+    const track = stream?.getVideoTracks?.()[0];
+    if (!track) return null;
+    for (const pc of peers) {
+      if (!pc.getReceivers().some((r) => r.track === track)) continue;
+      const stats = await pc.getStats(track);
+      for (const s of stats.values()) {
+        if (s.type === "inbound-rtp" && s.kind === "video") {
+          return {
+            frame: [s.frameWidth, s.frameHeight],
+            fps: s.framesPerSecond,
+            decoder: s.decoderImplementation,
+            codec: stats.get(s.codecId)?.mimeType,
+          };
+        }
+      }
+    }
+    return null;
+  }
+
   // Always a promise, so a caller can retry on failure.
   const ipc = (cmd, args) => {
     try {
@@ -288,6 +326,17 @@
     subscribe(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
+    },
+    received,
+    // Meet's own <video>s playing `stream`: their rendered box and decoded size.
+    rendered(stream) {
+      return [...document.querySelectorAll("video")]
+        .filter((v) => v.srcObject === stream)
+        .map((v) => ({
+          box: [v.clientWidth, v.clientHeight],
+          video: [v.videoWidth, v.videoHeight],
+          shown: visibleVideo(v),
+        }));
     },
     act(kind) {
       const el = document.querySelector(SELECTORS[kind]);

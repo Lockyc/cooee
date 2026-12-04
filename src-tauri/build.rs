@@ -13,6 +13,7 @@ fn main() {
             "adapter_dump",
             "share_picker_closed",
             "share_window",
+            "share_stats",
             "faces_sizes",
             "faces_size",
             "show_meet",

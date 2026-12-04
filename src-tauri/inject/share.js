@@ -75,6 +75,41 @@
     }
   }
 
+  // While a share shows, `share_stats` logs what arrives (the network's frame size) beside the
+  // share window's box and Meet's own tile: whenever any size or visibility changes, and every
+  // STATS_EVERY_MS regardless.
+  const STATS_POLL_MS = 2000;
+  const STATS_EVERY_MS = 30000;
+  let lastStats = { key: "", at: 0 };
+  async function logStats() {
+    if (!shown) return;
+    const v = shown.m.video || shown.m.media;
+    const stream = shown.stream;
+    const stats = {
+      received: await window.__cooee.received(stream).catch((e) => String(e)),
+      popup: {
+        box: [shown.m.media.clientWidth, shown.m.media.clientHeight],
+        video: [v.videoWidth, v.videoHeight],
+        dpr: shown.m.media.ownerDocument.defaultView?.devicePixelRatio,
+      },
+      meet: {
+        tiles: window.__cooee.rendered(stream),
+        viewport: [innerWidth, innerHeight],
+        dpr: devicePixelRatio,
+        visibility: document.visibilityState,
+      },
+    };
+    const { fps, ...steady } = stats.received || {};
+    const key = JSON.stringify([steady, stats.popup, stats.meet]);
+    const now = Date.now();
+    if (key === lastStats.key && now - lastStats.at < STATS_EVERY_MS) return;
+    lastStats = { key, at: now };
+    window.__TAURI_INTERNALS__
+      ?.invoke("share_stats", { json: JSON.stringify(stats) })
+      .catch((e) => console.warn("cooee: share stats", e));
+  }
+  setInterval(logStats, STATS_POLL_MS);
+
   window.__cooeePopup("share", {
     css: CSS,
     build,
