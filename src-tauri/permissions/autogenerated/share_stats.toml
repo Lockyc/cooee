@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-share-stats"
+description = "Enables the share_stats command without any pre-configured scope."
+commands.allow = ["share_stats"]
+
+[[permission]]
+identifier = "deny-share-stats"
+description = "Denies the share_stats command without any pre-configured scope."
+commands.deny = ["share_stats"]
