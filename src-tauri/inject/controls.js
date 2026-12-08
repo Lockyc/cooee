@@ -8,10 +8,10 @@
 
   const CSS = `
     #root { display:flex; gap:6px; padding:4px; }
-    #preview { position:relative; flex:none; height:100%; aspect-ratio:16/9; background:#000; border-radius:6px; overflow:hidden; }
+    #preview { position:relative; flex:0 1 auto; min-width:0; height:100%; aspect-ratio:16/9; background:#000; border-radius:6px; overflow:hidden; }
     #preview video, #preview canvas { width:100%; height:100%; object-fit:cover; display:block; transform:scaleX(-1); }
     #preview .off { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; }
-    #buttons { flex:1; display:flex; flex-direction:column; gap:4px; min-width:0; }
+    #buttons { flex:1 0 96px; display:flex; flex-direction:column; gap:4px; }
     button { all:unset; flex:1; display:flex; align-items:center; justify-content:center; border-radius:6px; background:var(--chip); color:var(--fg); font-size:12px; cursor:pointer; }
     button:hover:not(:disabled) { background:#3a4045; }
     button.off { background:#5a1f1b; color:#ffd9d5; }
