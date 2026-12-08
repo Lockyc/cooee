@@ -16,7 +16,7 @@ links:
   doesn't bring the Meet window forward.** Both TVs are scale 1, and nothing in cooee sizes a
   popup on a move. Next action: after a call where either happens, read `window-events.log` in the
   app data dir for the resize's source and for which window held focus when cooee activated.
-- **The share window's picture is too blurry to read**, while Meet's own window shows the same share legibly. Next action: after a call with someone else's share, read the `share stats` lines in `window-events.log`: `received.frame` against `popup.box` and `meet.tiles[].box` says whether Meet is receiving a small layer or the share window is drawing a full one badly.
+- **The share window's picture is too blurry to read.** The share arrives smaller than the window shows it: 1372×762, then 1674×928, from a 1932×1072 start, while the window is 2880×1537 at Large. The received size rose while Meet's own tile stayed 1375×763, so Meet's tile size doesn't set it. Next action: after a call with someone else's share, read the `share stats` lines in `window-events.log`. Compare each `received.frame` change with `kbps`, `lost`, `dropped` and `link.availableKbps` to tell a bandwidth limit from the presenter sending less.
 - **Confirm shared-stream rendering in the popups.** If a popup shows black, switch `RENDER` to
   `"canvas"` in `inject/popup.js`.
 - **Calendar list in the menu bar** (today's meetings, each with Join). Deferred until there is a

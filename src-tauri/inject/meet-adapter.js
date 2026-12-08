@@ -85,17 +85,40 @@
   }
 
   // What the network delivers for `stream`'s video track: its inbound-rtp stats, or null.
+  // `kbps` is the bitrate since the previous call for the same track; `link` is the connection's
+  // own estimate of what it can receive, and its round trip.
+  const lastBytes = new Map(); // track id → { bytes, at }
   async function received(stream) {
     const track = stream?.getVideoTracks?.()[0];
     if (!track) return null;
     for (const pc of peers) {
       if (!pc.getReceivers().some((r) => r.track === track)) continue;
       const stats = await pc.getStats(track);
+      let link = null;
+      for (const s of stats.values()) {
+        if (s.type === "candidate-pair" && s.nominated && s.state === "succeeded") {
+          link = {
+            availableKbps: s.availableIncomingBitrate && Math.round(s.availableIncomingBitrate / 1000),
+            rttMs: s.currentRoundTripTime && Math.round(s.currentRoundTripTime * 1000),
+          };
+        }
+      }
       for (const s of stats.values()) {
         if (s.type === "inbound-rtp" && s.kind === "video") {
+          const prev = lastBytes.get(track.id);
+          lastBytes.set(track.id, { bytes: s.bytesReceived, at: s.timestamp });
+          const kbps =
+            prev && s.timestamp > prev.at
+              ? Math.round(((s.bytesReceived - prev.bytes) * 8) / (s.timestamp - prev.at))
+              : null;
           return {
             frame: [s.frameWidth, s.frameHeight],
             fps: s.framesPerSecond,
+            kbps,
+            lost: s.packetsLost,
+            dropped: s.framesDropped,
+            plis: s.pliCount,
+            link,
             decoder: s.decoderImplementation,
             codec: stats.get(s.codecId)?.mimeType,
           };

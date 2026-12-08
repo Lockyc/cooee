@@ -99,7 +99,8 @@
         visibility: document.visibilityState,
       },
     };
-    const { fps, ...steady } = stats.received || {};
+    const { frame, codec, decoder } = stats.received || {};
+    const steady = { frame, codec, decoder };
     const key = JSON.stringify([steady, stats.popup, stats.meet]);
     const now = Date.now();
     if (key === lastStats.key && now - lastStats.at < STATS_EVERY_MS) return;
