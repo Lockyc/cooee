@@ -40,6 +40,8 @@ Rust decides closing: `meet_state` reports `in_call` and `sharing`, and `popups:
 
 ## Build, test, release
 
+Every release or deploy reads [`docs/release-queue.md`](docs/release-queue.md) first and runs each entry it makes due.
+
 `just gate` before every commit (fmt check, clippy, active-patch guard, tests). The `shell-dev`/`shell-pin` and `config-dev`/`config-pin` recipes switch a shared core between its sibling checkout and its pinned rev.
 
 Branch model: `main` + `dev`, with work landing on `dev`; `main` advances only at a release, by fast-forward, or by a docs-only commit forward-merged into `dev` straight after.
